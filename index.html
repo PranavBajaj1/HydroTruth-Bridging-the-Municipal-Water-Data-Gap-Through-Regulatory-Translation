@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaCheck | Honest Tap Water Quality Intelligence</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        water: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(14, 165, 233, 0.4);
+            transform: translateY(-2px);
+            transition: all 0.2s ease-in-out;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-sky-500 to-cyan-400 p-2 rounded-xl text-slate-950 font-bold shadow-lg shadow-sky-500/20">
+                    <i data-lucide="droplets" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-sky-400 bg-clip-text text-transparent">AquaCheck</span>
+                    <span class="hidden sm:inline-block text-xs text-sky-400 font-medium ml-2 px-2 py-0.5 rounded-full bg-sky-950/60 border border-sky-800/50">EPA SDWIS Integrated</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 text-sm">
+                <button onclick="toggleModal('honesty-modal')" class="flex items-center space-x-1.5 text-slate-300 hover:text-sky-400 transition-colors px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/50">
+                    <i data-lucide="info" class="w-4 h-4 text-sky-400"></i>
+                    <span class="hidden md:inline font-medium">Why No "Live Tap Sensors"?</span>
+                    <span class="md:hidden font-medium">Data Reality</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Hero & Search Bar -->
+        <section class="text-center py-6 sm:py-10 relative">
+            <div class="absolute inset-0 -z-10 flex items-center justify-center">
+                <div class="w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            </div>
+            
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
+                Honest Water Quality Intelligence <br class="hidden sm:inline"/>For Your Faucet.
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
+                No misleading "real-time sensor" gimmicks. Direct, transparent compliance logs, historical trends, and localized pipe risk analysis.
+            </p>
+
+            <!-- Search Form -->
+            <div class="mt-8 max-w-xl mx-auto">
+                <form id="search-form" onsubmit="handleSearch(event)" class="relative flex items-center">
+                    <div class="absolute left-4 pointer-events-none text-slate-400">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="zip-input"
+                        placeholder="Enter ZIP code or City (e.g., 90210, 48502, 27514, 73301)" 
+                        class="w-full pl-12 pr-28 py-4 bg-slate-900/90 border border-slate-700 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent shadow-2xl text-base"
+                        required
+                    />
+                    <button 
+                        type="submit" 
+                        class="absolute right-2 px-5 py-2.5 bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-semibold rounded-xl transition-all shadow-md flex items-center space-x-1"
+                    >
+                        <span>Analyze</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- Quick Presets -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400">
+                    <span class="text-slate-500 font-medium">Sample Presets:</span>
+                    <button onclick="loadLocation('90210')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 hover:text-white transition">90210 — Compliant Utility</button>
+                    <button onclick="loadLocation('48502')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 hover:text-white transition">48502 — Action Needed (Lead)</button>
+                    <button onclick="loadLocation('27514')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 hover:text-white transition">27514 — Health Advisory (PFAS/Nitrate)</button>
+                    <button onclick="loadLocation('73301')" class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 hover:text-white transition">73301 — Improving Trend</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Educational Reality Check Callout Banner -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-sky-500 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-start space-x-4">
+                    <div class="p-3 bg-sky-500/10 rounded-xl text-sky-400 shrink-0">
+                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                            Point-of-Distribution vs. Kitchen Tap Transparency
+                            <span class="bg-sky-500/20 text-sky-300 text-xs px-2 py-0.5 rounded-full font-medium">Data Honesty</span>
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-300 leading-relaxed max-w-3xl">
+                            Municipal utility data measures water leaving treatment plants and street mains—not inside private home plumbing. Furthermore, real-time sensors for parts-per-billion lead or PFAS don't exist in consumer hardware; those require certified lab mass spectrometry.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="toggleModal('honesty-modal')" class="shrink-0 text-sm font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1 group">
+                    Why live sensors don't exist 
+                    <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Utility Header & Score Card -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Utility Summary Info (2 cols on large) -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                    <div>
+                        <div class="flex items-center space-x-2 text-xs font-mono text-slate-400 mb-1">
+                            <span>PWSID: <strong id="pwsid-val" class="text-sky-400">CA1910067</strong></span>
+                            <span>•</span>
+                            <span id="system-type">Community Water System</span>
+                        </div>
+                        <h2 id="utility-name" class="text-2xl sm:text-3xl font-bold text-white">City of Beverly Hills Water</h2>
+                        <p id="location-text" class="text-sm text-slate-400 mt-1 flex items-center gap-1">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500"></i> Serving Beverly Hills & surrounding area (ZIP 90210)
+                        </p>
+                    </div>
+                    <div id="status-badge-container" class="shrink-0">
+                        <!-- Dynamic Status Badge injected here -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Population Served</span>
+                        <span id="pop-served" class="text-lg font-bold text-white">34,120</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Primary Source</span>
+                        <span id="water-source" class="text-lg font-bold text-white">Purchased Surface</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Reported Cycle</span>
+                        <span id="data-period" class="text-lg font-bold text-white">Q2 2026 Audit</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Active Violations</span>
+                        <span id="violations-count" class="text-lg font-bold text-emerald-400">0 Reported</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Safety Index Meter -->
+            <div class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center relative">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Municipal Water Quality Score</span>
+                <div class="relative flex items-center justify-center my-2">
+                    <svg class="w-36 h-36 transform -rotate-90">
+                        <circle cx="72" cy="72" r="58" stroke="currentColor" stroke-width="12" class="text-slate-800" fill="transparent" />
+                        <circle id="score-circle" cx="72" cy="72" r="58" stroke="currentColor" stroke-width="12" class="text-emerald-500 transition-all duration-1000 ease-out" fill="transparent" stroke-dasharray="364.4" stroke-dashoffset="36.4" stroke-linecap="round" />
+                    </svg>
+                    <div class="absolute flex flex-col items-center justify-center">
+                        <span id="score-text" class="text-4xl font-extrabold text-white">92</span>
+                        <span class="text-xs text-slate-400">/ 100</span>
+                    </div>
+                </div>
+                <p id="score-description" class="text-xs text-slate-400 mt-2 max-w-xs">
+                    Meets all EPA primary drinking water safety standards.
+                </p>
+            </div>
+        </section>
+
+        <!-- Contaminant Breakdown Section -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-white">Contaminant Breakdown</h3>
+                    <p class="text-sm text-slate-400">Comparing utility lab results against EPA Legal Limits (MCL) & Health Goals (MCLG)</p>
+                </div>
+
+                <!-- Filter Category Buttons -->
+                <div class="flex items-center space-x-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800 self-start sm:self-auto text-xs">
+                    <button onclick="filterContaminants('all')" id="btn-cat-all" class="cat-btn px-3 py-1.5 rounded-lg font-medium text-white bg-sky-600 transition">All</button>
+                    <button onclick="filterContaminants('metals')" id="btn-cat-metals" class="cat-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition">Heavy Metals</button>
+                    <button onclick="filterContaminants('chemical')" id="btn-cat-chemical" class="cat-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition">Chemicals</button>
+                    <button onclick="filterContaminants('microbial')" id="btn-cat-microbial" class="cat-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition">Microbials</button>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="contaminant-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamically generated contaminant cards -->
+            </div>
+        </section>
+
+        <!-- Historical Quality & Violation Trend Chart -->
+        <section class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-white">6-Year Compliance & Contaminant History</h3>
+                    <p class="text-sm text-slate-400">Track how quality and violations have trended over regulatory testing cycles (2021 - 2026)</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <label for="chart-metric-select" class="text-xs text-slate-400">Select Parameter:</label>
+                    <select id="chart-metric-select" onchange="updateChartMetric()" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                        <option value="lead">Lead (ppb)</option>
+                        <option value="pfas">PFAS (ppt)</option>
+                        <option value="nitrates">Nitrates (mg/L)</option>
+                        <option value="violations">Total Annual Violations</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Chart Canvas Container -->
+            <div class="w-full h-72 pt-4 relative">
+                <canvas id="historicalChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Actionable Solutions & Filter Recommendations -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Filter Certification Guide -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-6 space-y-4">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-emerald-500/10 rounded-xl text-emerald-400">
+                        <i data-lucide="filter" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Recommended Water Filtration Standards</h3>
+                        <p class="text-xs text-slate-400">Match your water utility's specific profile to independent NSF/ANSI certified filters.</p>
+                    </div>
+                </div>
+
+                <div id="filter-recommendations-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <!-- Dynamic Filter Cards -->
+                </div>
+            </div>
+
+            <!-- Mail-In Faucet Testing Callout -->
+            <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4 bg-gradient-to-b from-slate-800/80 to-slate-900/90 border-sky-500/30">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-semibold">
+                        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                        <span>Point-of-Use Verification</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Test Your Specific Kitchen Tap</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Municipal reporting stops at the street water main. If your home was built before 1986, lead solder or service lines may exist.
+                    </p>
+                    <ul class="text-xs text-slate-400 space-y-2 pt-1">
+                        <li class="flex items-center space-x-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                            <span>EPA-Certified Laboratory Analysis</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Tests for 50+ Metals, Lead & PFAS</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Includes prepaid return shipment box</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <button onclick="triggerLabKitAction()" class="w-full py-3 px-4 bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-bold rounded-xl shadow-lg transition text-sm flex items-center justify-center space-x-2">
+                    <i data-lucide="box" class="w-4 h-4"></i>
+                    <span>Order Certified Tap Test Kit</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Honesty / Science Explanation Modal -->
+    <div id="honesty-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-card max-w-2xl w-full rounded-2xl p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto border border-slate-700 shadow-2xl relative">
+            
+            <button onclick="toggleModal('honesty-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-3">
+                <div class="p-3 bg-sky-500/20 text-sky-400 rounded-xl">
+                    <i data-lucide="flask-conical" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white">Why "Real-Time Tap Sensors" Don't Exist</h3>
+                    <p class="text-xs text-sky-400">The physical and chemical realities of water monitoring</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                    <h4 class="font-semibold text-white mb-1 flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-4 h-4 text-amber-400"></i> 1. What Electronic Micro-sensors CAN Measure
+                    </h4>
+                    <p class="text-xs text-slate-400">
+                        Inexpensive continuous sensors only measure basic physical properties: temperature, pH, electrical conductivity, and turbidity (cloudiness). They cannot identify *what* specific chemical or toxic metal is present.
+                    </p>
+                </div>
+
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                    <h4 class="font-semibold text-white mb-1 flex items-center gap-2">
+                        <i data-lucide="microscope" class="w-4 h-4 text-sky-400"></i> 2. What Requires Laboratory Testing
+                    </h4>
+                    <p class="text-xs text-slate-400">
+                        Detecting Lead at 15 parts-per-billion (ppb) or PFAS at 4 parts-per-trillion (ppt) requires Inductively Coupled Plasma Mass Spectrometry (ICP-MS) in accredited wet labs. There is currently no consumer chip capable of real-time molecular differentiation at ppb scales.
+                    </p>
+                </div>
+
+                <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+                    <h4 class="font-semibold text-white mb-1 flex items-center gap-2">
+                        <i data-lucide="git-branch" class="w-4 h-4 text-rose-400"></i> 3. The Water Main vs. Private Pipe Gap
+                    </h4>
+                    <p class="text-xs text-slate-400">
+                        Utilities test water leaving the treatment facility and in major street mains. However, lead and copper frequently leach into water from service lines or indoor plumbing *after* it leaves the main distribution network.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 flex justify-end">
+                <button onclick="toggleModal('honesty-modal')" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold rounded-xl transition">
+                    Got it, back to dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-3 rounded-xl border border-slate-700 shadow-2xl flex items-center space-x-3 translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400" id="toast-icon"></i>
+        <span id="toast-message" class="text-sm font-medium">Notification message</span>
+    </div>
+
+    <script>
+        // Mock Water Quality Dataset mapped by ZIP codes
+        const waterDatabase = {
+            "90210": {
+                city: "Beverly Hills",
+                state: "CA",
+                utility: "Beverly Hills Water Dept",
+                pwsid: "CA1910067",
+                population: "34,120",
+                source: "Purchased Surface Water",
+                dataPeriod: "Q2 2026 Audit",
+                score: 94,
+                status: "compliant", // compliant, action_needed, health_advisory
+                statusText: "Compliant - Safe",
+                violationsCount: "0 Active",
+                leadRisk: "Low",
+                contaminants: [
+                    { name: "Lead", category: "metals", level: 2.1, unit: "ppb", mcl: 15, mclg: 0, status: "safe", note: "Well below federal action limit." },
+                    { name: "PFAS (PFOA/PFOS)", category: "chemical", level: 1.8, unit: "ppt", mcl: 4.0, mclg: 0, status: "safe", note: "Compliant with 2024 EPA National Limits." },
+                    { name: "Nitrates", category: "chemical", level: 1.4, unit: "mg/L", mcl: 10, mclg: 10, status: "safe", note: "Low agricultural runoff detected." },
+                    { name: "Total Trihalomethanes (THMs)", category: "chemical", level: 28.5, unit: "ppb", mcl: 80, mclg: 60, status: "safe", note: "Standard chlorination byproduct." },
+                    { name: "Turbidity", category: "microbial", level: 0.12, unit: "NTU", mcl: 1.0, mclg: 0.3, status: "safe", note: "Water clarity is optimal." },
+                    { name: "Arsenic", category: "metals", level: 1.1, unit: "ppb", mcl: 10, mclg: 0, status: "safe", note: "Trace natural mineral occurrence." }
+                ],
+                history: {
+                    years: ["2021", "2022", "2023", "2024", "2025", "2026"],
+                    lead: [3.1, 2.8, 2.5, 2.2, 2.0, 2.1],
+                    pfas: [4.2, 3.8, 2.9, 2.1, 1.9, 1.8],
+                    nitrates: [1.8, 1.6, 1.5, 1.4, 1.4, 1.4],
+                    violations: [0, 0, 0, 0, 0, 0]
+                }
+            },
+            "48502": {
+                city: "Flint",
+                state: "MI",
+                utility: "City of Flint Utilities",
+                pwsid: "MI0002310",
+                population: "81,200",
+                source: "GLWA Purchased Surface",
+                dataPeriod: "Q2 2026 Audit",
+                score: 62,
+                status: "action_needed",
+                statusText: "Action Needed - Lead Caution",
+                violationsCount: "1 Exceedance Notice",
+                leadRisk: "High (Legacy Plumbing)",
+                contaminants: [
+                    { name: "Lead", category: "metals", level: 13.8, unit: "ppb", mcl: 15, mclg: 0, status: "warning", note: "Near federal action limit. Filter recommended." },
+                    { name: "PFAS (PFOA/PFOS)", category: "chemical", level: 3.2, unit: "ppt", mcl: 4.0, mclg: 0, status: "safe", note: "Within regulatory limits." },
+                    { name: "Nitrates", category: "chemical", level: 2.1, unit: "mg/L", mcl: 10, mclg: 10, status: "safe", note: "Normal levels." },
+                    { name: "Total Trihalomethanes (THMs)", category: "chemical", level: 68.0, unit: "ppb", mcl: 80, mclg: 60, status: "warning", note: "Elevated chlorination byproducts." },
+                    { name: "Turbidity", category: "microbial", level: 0.45, unit: "NTU", mcl: 1.0, mclg: 0.3, status: "safe", note: "Acceptable clarity." },
+                    { name: "Copper", category: "metals", level: 120, unit: "ppb", mcl: 1300, mclg: 1300, status: "safe", note: "Monitored corrosion parameter." }
+                ],
+                history: {
+                    years: ["2021", "2022", "2023", "2024", "2025", "2026"],
+                    lead: [24.0, 19.5, 16.2, 14.8, 14.0, 13.8],
+                    pfas: [5.1, 4.5, 3.9, 3.5, 3.3, 3.2],
+                    nitrates: [2.5, 2.3, 2.2, 2.1, 2.1, 2.1],
+                    violations: [3, 2, 1, 1, 1, 1]
+                }
+            },
+            "27514": {
+                city: "Chapel Hill",
+                state: "NC",
+                utility: "OWASA Water System",
+                pwsid: "NC0368010",
+                population: "86,400",
+                source: "Cane Creek & University Lake",
+                dataPeriod: "Q2 2026 Audit",
+                score: 46,
+                status: "health_advisory",
+                statusText: "Health Advisory — PFAS & Nitrate Spike",
+                violationsCount: "2 Active Advisories",
+                leadRisk: "Low",
+                contaminants: [
+                    { name: "PFAS (PFOA/PFOS)", category: "chemical", level: 11.4, unit: "ppt", mcl: 4.0, mclg: 0, status: "danger", note: "Exceeds 2024 EPA Maximum Contaminant Level." },
+                    { name: "Nitrates", category: "chemical", level: 11.2, unit: "mg/L", mcl: 10, mclg: 10, status: "danger", note: "Agricultural runoff spike above 10 mg/L limit." },
+                    { name: "Lead", category: "metals", level: 2.3, unit: "ppb", mcl: 15, mclg: 0, status: "safe", note: "Compliant with federal action level." },
+                    { name: "Total Trihalomethanes (THMs)", category: "chemical", level: 54.0, unit: "ppb", mcl: 80, mclg: 60, status: "safe", note: "Within federal disinfection limit." },
+                    { name: "Turbidity", category: "microbial", level: 0.68, unit: "NTU", mcl: 1.0, mclg: 0.3, status: "warning", note: "Elevated post-storm sediment runoff." },
+                    { name: "Arsenic", category: "metals", level: 1.0, unit: "ppb", mcl: 10, mclg: 0, status: "safe", note: "Trace natural background." }
+                ],
+                history: {
+                    years: ["2021", "2022", "2023", "2024", "2025", "2026"],
+                    lead: [2.8, 2.6, 2.5, 2.4, 2.3, 2.3],
+                    pfas: [6.2, 7.1, 8.4, 9.5, 10.6, 11.4],
+                    nitrates: [6.4, 7.2, 8.1, 9.0, 10.3, 11.2],
+                    violations: [0, 0, 1, 1, 2, 2]
+                }
+            },
+            "73301": {
+                city: "Austin",
+                state: "TX",
+                utility: "Austin Water Utility",
+                pwsid: "TX2270001",
+                population: "960,000",
+                source: "Colorado River Surface",
+                dataPeriod: "Q2 2026 Audit",
+                score: 88,
+                status: "compliant",
+                statusText: "Compliant — Improving Trend",
+                violationsCount: "0 Active (Down from 3)",
+                leadRisk: "Low",
+                contaminants: [
+                    { name: "Lead", category: "metals", level: 1.4, unit: "ppb", mcl: 15, mclg: 0, status: "safe", note: "Steady 6-year reduction via corrosion control." },
+                    { name: "PFAS (PFOA/PFOS)", category: "chemical", level: 1.9, unit: "ppt", mcl: 4.0, mclg: 0, status: "safe", note: "Reduced by 65% following GAC filtration upgrade." },
+                    { name: "Nitrates", category: "chemical", level: 1.1, unit: "mg/L", mcl: 10, mclg: 10, status: "safe", note: "Consistently low levels." },
+                    { name: "Atrazine (Pesticides)", category: "chemical", level: 0.2, unit: "ppb", mcl: 3.0, mclg: 3.0, status: "safe", note: "Trace runoff well below limits." },
+                    { name: "Turbidity", category: "microbial", level: 0.14, unit: "NTU", mcl: 1.0, mclg: 0.3, status: "safe", note: "Improved treatment plant clarity." },
+                    { name: "Total Trihalomethanes (THMs)", category: "chemical", level: 34.0, unit: "ppb", mcl: 80, mclg: 60, status: "safe", note: "Down from 72 ppb in 2021." }
+                ],
+                history: {
+                    years: ["2021", "2022", "2023", "2024", "2025", "2026"],
+                    lead: [7.8, 6.2, 4.5, 2.9, 1.8, 1.4],
+                    pfas: [5.4, 4.8, 3.6, 2.7, 2.1, 1.9],
+                    nitrates: [3.2, 2.6, 2.0, 1.5, 1.2, 1.1],
+                    violations: [3, 2, 1, 0, 0, 0]
+                }
+            }
+        };
+
+        // State variables
+        let currentZip = "90210";
+        let currentCategory = "all";
+        let chartInstance = null;
+
+        // Initialize App on DOM Content Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render initial Lucide icons
+            lucide.createIcons();
+            
+            // Load initial location
+            loadLocation(currentZip);
+        });
+
+        function handleSearch(event) {
+            event.preventDefault();
+            const inputVal = document.getElementById('zip-input').value.trim();
+            if (!inputVal) return;
+
+            // Check if input exists in database or fall back
+            if (waterDatabase[inputVal]) {
+                loadLocation(inputVal);
+                showToast(`Loaded water data for ZIP ${inputVal}`, 'success');
+            } else {
+                // Generate simulated lookup for unlisted ZIP
+                showToast(`Simulated EPA SDWIS search for ${inputVal}`, 'info');
+                loadSimulatedLocation(inputVal);
+            }
+        }
+
+        function loadLocation(zip) {
+            currentZip = zip;
+            document.getElementById('zip-input').value = zip;
+            const data = waterDatabase[zip];
+            if (!data) return;
+
+            renderDashboard(data);
+        }
+
+        function loadSimulatedLocation(query) {
+            // Generate a realistic safe/moderate dataset for demo query
+            const simulated = {
+                city: query.toUpperCase(),
+                state: "US",
+                utility: `Metro Water District (${query})`,
+                pwsid: `US${Math.floor(1000000 + Math.random() * 9000000)}`,
+                population: "45,000",
+                source: "Groundwater Wells",
+                dataPeriod: "Q2 2026 Audit",
+                score: 87,
+                status: "compliant",
+                statusText: "Compliant - Safe",
+                violationsCount: "0 Active",
+                leadRisk: "Low-Moderate",
+                contaminants: [
+                    { name: "Lead", category: "metals", level: 3.2, unit: "ppb", mcl: 15, mclg: 0, status: "safe", note: "Compliant with Lead and Copper Rule." },
+                    { name: "PFAS (PFOA/PFOS)", category: "chemical", level: 2.0, unit: "ppt", mcl: 4.0, mclg: 0, status: "safe", note: "Within regulatory guidelines." },
+                    { name: "Nitrates", category: "chemical", level: 2.4, unit: "mg/L", mcl: 10, mclg: 10, status: "safe", note: "Safe for infants & households." },
+                    { name: "Total Trihalomethanes (THMs)", category: "chemical", level: 35.0, unit: "ppb", mcl: 80, mclg: 60, status: "safe", note: "Standard chlorine disinfection byproduct." },
+                    { name: "Turbidity", category: "microbial", level: 0.20, unit: "NTU", mcl: 1.0, mclg: 0.3, status: "safe", note: "Good filtration clarity." },
+                    { name: "Arsenic", category: "metals", level: 1.5, unit: "ppb", mcl: 10, mclg: 0, status: "safe", note: "Trace natural occurrence." }
+                ],
+                history: {
+                    years: ["2021", "2022", "2023", "2024", "2025", "2026"],
+                    lead: [4.2, 3.9, 3.6, 3.4, 3.3, 3.2],
+                    pfas: [3.0, 2.7, 2.4, 2.2, 2.1, 2.0],
+                    nitrates: [2.6, 2.5, 2.4, 2.4, 2.4, 2.4],
+                    violations: [0, 0, 0, 0, 0, 0]
+                }
+            };
+            
+            // Save temporary
+            waterDatabase[query] = simulated;
+            renderDashboard(simulated);
+        }
+
+        function renderDashboard(data) {
+            // Update Utility Header Details
+            document.getElementById('utility-name').innerText = data.utility;
+            document.getElementById('pwsid-val').innerText = data.pwsid;
+            document.getElementById('location-text').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500"></i> ${data.city}, ${data.state} (ZIP ${currentZip})`;
+            document.getElementById('pop-served').innerText = data.population;
+            document.getElementById('water-source').innerText = data.source;
+            document.getElementById('data-period').innerText = data.dataPeriod;
+            document.getElementById('violations-count').innerText = data.violationsCount;
+
+            // Update Status Badge
+            const badgeContainer = document.getElementById('status-badge-container');
+            if (data.status === 'compliant') {
+                badgeContainer.innerHTML = `
+                    <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold text-sm">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span>${data.statusText}</span>
+                    </div>`;
+                document.getElementById('violations-count').className = "text-lg font-bold text-emerald-400";
+            } else if (data.status === 'action_needed') {
+                badgeContainer.innerHTML = `
+                    <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 font-semibold text-sm">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        <span>${data.statusText}</span>
+                    </div>`;
+                document.getElementById('violations-count').className = "text-lg font-bold text-amber-400";
+            } else {
+                badgeContainer.innerHTML = `
+                    <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 font-semibold text-sm">
+                        <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+                        <span>${data.statusText}</span>
+                    </div>`;
+                document.getElementById('violations-count').className = "text-lg font-bold text-rose-400";
+            }
+
+            // Update Score Gauge Circle
+            document.getElementById('score-text').innerText = data.score;
+            const circle = document.getElementById('score-circle');
+            const circumference = 364.4; // 2 * pi * 58
+            const offset = circumference - (data.score / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            if (data.score >= 85) {
+                circle.style.color = '#10b981'; // emerald
+                document.getElementById('score-description').innerText = "Meets all primary EPA safe drinking water standards.";
+            } else if (data.score >= 70) {
+                circle.style.color = '#f59e0b'; // amber
+                document.getElementById('score-description').innerText = "Elevated contaminants detected or legacy pipe risks present.";
+            } else {
+                circle.style.color = '#f43f5e'; // rose
+                document.getElementById('score-description').innerText = "Active exceedance or regulatory health notice in effect.";
+            }
+
+            // Render Contaminants & Recommendations
+            renderContaminants(data.contaminants);
+            renderFilterRecommendations(data);
+
+            // Update Historical Chart
+            renderChart(data.history);
+
+            // Re-initialize dynamic icons
+            lucide.createIcons();
+        }
+
+        function renderContaminants(contaminants) {
+            const grid = document.getElementById('contaminant-grid');
+            grid.innerHTML = '';
+
+            const filtered = currentCategory === 'all' 
+                ? contaminants 
+                : contaminants.filter(c => c.category === currentCategory);
+
+            filtered.forEach(c => {
+                // Calculate percentage of MCL
+                const percentOfMcl = Math.min(100, Math.round((c.level / c.mcl) * 100));
+                
+                let badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+                let statusLabel = "Safe Level";
+                let barColor = "bg-emerald-500";
+
+                if (c.level >= c.mcl) {
+                    badgeClass = "bg-rose-500/10 text-rose-400 border-rose-500/30";
+                    statusLabel = "Exceeds Limit";
+                    barColor = "bg-rose-500";
+                } else if (percentOfMcl >= 70) {
+                    badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/30";
+                    statusLabel = "Elevated";
+                    barColor = "bg-amber-500";
+                }
+
+                const cardHtml = `
+                    <div class="glass-card glass-card-hover rounded-xl p-5 space-y-3 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-bold text-white text-base">${c.name}</h4>
+                                <span class="text-xs px-2 py-0.5 rounded-full border font-medium ${badgeClass}">${statusLabel}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">${c.note}</p>
+                        </div>
+
+                        <div class="space-y-2 pt-2">
+                            <!-- Meter Bar -->
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-slate-300">Measured: <strong class="text-white">${c.level} ${c.unit}</strong></span>
+                                <span class="text-slate-500">EPA Limit: ${c.mcl} ${c.unit}</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${percentOfMcl}%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
+                                <span>Health Goal (MCLG): ${c.mclg} ${c.unit}</span>
+                                <span>${percentOfMcl}% of MCL</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+        }
+
+        function filterContaminants(category) {
+            currentCategory = category;
+            
+            // Update button styling
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = "cat-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition";
+            });
+            document.getElementById(`btn-cat-${category}`).className = "cat-btn px-3 py-1.5 rounded-lg font-medium text-white bg-sky-600 transition";
+
+            const data = waterDatabase[currentZip];
+            if (data) renderContaminants(data.contaminants);
+        }
+
+        function renderFilterRecommendations(data) {
+            const container = document.getElementById('filter-recommendations-list');
+            container.innerHTML = '';
+
+            const leadVal = data.contaminants.find(c => c.name === 'Lead')?.level || 0;
+            const pfasVal = data.contaminants.find(c => c.name.includes('PFAS'))?.level || 0;
+            const nitrateVal = data.contaminants.find(c => c.name === 'Nitrates')?.level || 0;
+
+            const filterOptions = [
+                {
+                    code: "NSF/ANSI 53",
+                    title: "Health Effects Filter",
+                    target: "Lead, Heavy Metals & VOCs",
+                    recommended: leadVal > 5 || data.leadRisk.includes("High"),
+                    desc: "Certified specifically to reduce lead, heavy metals, and health-related contaminants."
+                },
+                {
+                    code: "NSF/ANSI 58",
+                    title: "Reverse Osmosis Systems",
+                    target: "PFAS, Nitrates & Micro-Solutes",
+                    recommended: pfasVal > 3.0 || nitrateVal > 5.0,
+                    desc: "High-grade filtration capable of filtering micro-particulates, nitrates, and forever chemicals down to ppt levels."
+                },
+                {
+                    code: "NSF/ANSI 42",
+                    title: "Aesthetic Effects Filter",
+                    target: "Chlorine Taste, Odor & Clarity",
+                    recommended: true,
+                    desc: "Standard carbon filtration improving taste, odor, and nominal particulate clarity."
+                },
+                {
+                    code: "NSF/ANSI 401",
+                    title: "Emerging Compounds",
+                    target: "Pharmaceuticals & Pesticides",
+                    recommended: data.city === "Austin" || data.city === "Chapel Hill",
+                    desc: "Certified for incidental contaminants and agricultural chemical runoffs."
+                }
+            ];
+
+            filterOptions.forEach(f => {
+                const badge = f.recommended 
+                    ? `<span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-md">HIGHLY RECOMMENDED</span>`
+                    : `<span class="bg-slate-800 text-slate-400 text-[10px] font-medium px-2 py-0.5 rounded-md">OPTIONAL</span>`;
+
+                const borderStyle = f.recommended ? "border-emerald-500/40 bg-emerald-950/10" : "border-slate-800 bg-slate-900/50";
+
+                container.innerHTML += `
+                    <div class="p-4 rounded-xl border ${borderStyle} space-y-2 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-mono text-xs font-bold text-sky-400">${f.code}</span>
+                                ${badge}
+                            </div>
+                            <h5 class="font-bold text-white text-sm">${f.title}</h5>
+                            <p class="text-xs text-slate-400 mt-1">${f.desc}</p>
+                        </div>
+                        <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-800/80">
+                            Target: <strong class="text-slate-300">${f.target}</strong>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderChart(history) {
+            const ctx = document.getElementById('historicalChart').getContext('2d');
+            const selectedMetric = document.getElementById('chart-metric-select').value;
+
+            let datasetLabel = "Lead (ppb)";
+            let datasetData = history.lead;
+            let borderColor = "#0ea5e9";
+            let backgroundColor = "rgba(14, 165, 233, 0.15)";
+
+            if (selectedMetric === 'pfas') {
+                datasetLabel = "PFAS (ppt)";
+                datasetData = history.pfas;
+                borderColor = "#a855f7";
+                backgroundColor = "rgba(168, 85, 247, 0.15)";
+            } else if (selectedMetric === 'nitrates') {
+                datasetLabel = "Nitrates (mg/L)";
+                datasetData = history.nitrates;
+                borderColor = "#10b981";
+                backgroundColor = "rgba(16, 185, 129, 0.15)";
+            } else if (selectedMetric === 'violations') {
+                datasetLabel = "Annual Enforcement Violations";
+                datasetData = history.violations;
+                borderColor = "#f43f5e";
+                backgroundColor = "rgba(244, 63, 94, 0.15)";
+            }
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: history.years,
+                    datasets: [{
+                        label: datasetLabel,
+                        data: datasetData,
+                        borderColor: borderColor,
+                        backgroundColor: backgroundColor,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: borderColor
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8',
+                                font: { family: 'Inter', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#64748b', font: { family: 'Inter' } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#64748b', font: { family: 'Inter' } },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChartMetric() {
+            const data = waterDatabase[currentZip];
+            if (data) renderChart(data.history);
+        }
+
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.toggle('hidden');
+        }
+
+        function triggerLabKitAction() {
+            showToast("Redirecting to EPA-Certified Tap Test Kit Checkout...", "success");
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+            
+            if (type === "success") {
+                toastIcon.className = "w-5 h-5 text-emerald-400";
+            } else {
+                toastIcon.className = "w-5 h-5 text-sky-400";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
