@@ -67,41 +67,7 @@ HYDROTRUTH/
    ```bash
    npm install
    ```
-
-4. Configure the Anthropic API key as an environment variable:
-
-   **Windows PowerShell**
-   ```powershell
-   $env:ANTHROPIC_API_KEY="your-anthropic-api-key"
-   ```
-
-   **macOS / Linux**
-   ```bash
-   export ANTHROPIC_API_KEY="your-anthropic-api-key"
-   ```
-
-5. Run the project using the Netlify development environment:
-
-   ```bash
-   npx netlify dev
-   ```
-
-   Open the local URL printed in the terminal. The Netlify development environment is needed for the `/api/ask` server endpoint; opening `public/index.html` directly will not provide the backend AI endpoint.
-
-## Deploy on Netlify
-
-1. Push this project to a GitHub repository.
-2. In Netlify, choose **Add new project → Import an existing project**.
-3. Connect GitHub and select the HydroTruth repository.
-4. Use the project root as the base directory.
-5. Set the publish directory to `public`.
-6. Add an environment variable in the Netlify site settings:
-   - Key: `ANTHROPIC_API_KEY`
-   - Value: your Anthropic API key
-7. Deploy the site.
-
-The repository's `netlify.toml` specifies `public` as the publish directory. Confirm that the Netlify deployment recognizes the server handler under `netlify/server/`. If the `/api/ask` endpoint is not detected by the selected Netlify runtime, configure the server route according to the current Netlify server-functions setup before deployment.
-
+   
 ## AI Assistant
 
 The backend endpoint is:
