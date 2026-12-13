@@ -77,9 +77,6 @@ POST /api/ask
 ```
 
 It accepts a conversation message list and optional dashboard context, then streams a response from the Anthropic API.
-
-The backend reads the API key from the `ANTHROPIC_API_KEY` environment variable. **Never place your API key in `public/index.html`, commit it to GitHub, or share it in a public repository.**
-
 The assistant is intended for general educational information. It is not a substitute for a healthcare professional, water utility, or regulator.
 
 ## Important Notes
